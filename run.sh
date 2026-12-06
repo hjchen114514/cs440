@@ -13,7 +13,7 @@ echo "Job name : $JOB_NAME"
 echo "Job ID : $JOB_ID  $SGE_TASK_ID"
 echo "=========================================================="
 
-module load java/21
+module load java/21.0.4
 
 javac -cp "./lib/*:." @chess.srcs
 
