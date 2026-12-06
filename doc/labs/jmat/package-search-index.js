@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"edu.bu.jmat"},{"l":"edu.bu.jmat.bench"},{"l":"edu.bu.jmat.bench.jmh_generated"},{"l":"edu.bu.jmat.indexing"},{"l":"edu.bu.jmat.ops.binary"},{"l":"edu.bu.jmat.ops.unary"}];updateSearchResults();

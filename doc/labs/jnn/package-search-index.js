@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"edu.bu.jnn"},{"l":"edu.bu.jnn.layers"},{"l":"edu.bu.jnn.losses"},{"l":"edu.bu.jnn.models"},{"l":"edu.bu.jnn.optimizers"}];updateSearchResults();

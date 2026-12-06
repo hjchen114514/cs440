@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"edu.bu.pas.npuzzle"},{"l":"edu.bu.pas.npuzzle.agents"},{"l":"edu.bu.pas.npuzzle.enums"},{"l":"edu.bu.pas.npuzzle.exceptions"},{"l":"edu.bu.pas.npuzzle.graph"},{"l":"edu.bu.pas.npuzzle.planners"},{"l":"edu.bu.pas.npuzzle.ui"},{"l":"edu.bu.pas.npuzzle.utils"}];updateSearchResults();

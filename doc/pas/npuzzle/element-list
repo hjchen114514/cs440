@@ -1,0 +1,8 @@
+edu.bu.pas.npuzzle
+edu.bu.pas.npuzzle.agents
+edu.bu.pas.npuzzle.enums
+edu.bu.pas.npuzzle.exceptions
+edu.bu.pas.npuzzle.graph
+edu.bu.pas.npuzzle.planners
+edu.bu.pas.npuzzle.ui
+edu.bu.pas.npuzzle.utils
