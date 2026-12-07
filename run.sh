@@ -5,7 +5,6 @@
 #$ -N chessTrain
 #$ -j y
 #$ -pe omp 8
-#$ -l mem_per_core=8G
 
 START=$(date +%s)
 echo "=========================================================="
