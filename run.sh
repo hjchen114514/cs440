@@ -4,7 +4,7 @@
 #$ -m ea
 #$ -N chessTrain
 #$ -j y
-#$ -pe omp 8
+#$ -pe omp 64
 
 START=$(date +%s)
 echo "=========================================================="
@@ -18,7 +18,8 @@ module load java/21.0.4
 javac -cp "./lib/*:." @chess.srcs
 
 #java -cp "./lib/*:." src.pas.chess.ParallelTrain -x 3 -t 16 -v 8 -mX 50000 -b 1 -bs 128 -n 1e-3 -d adam -mT 1000 -p 0.5 -j 8 | tee test.log
-java -cp "./lib/*:." src.pas.chess.ParallelTrain -x 100000 -t 16 -v 8 -mX 50000 -b 1 -bs 128 -n 1e-3 -d adam -mT 1000 -p 0.5 -j 8 | tee train.log
+#java -cp "./lib/*:." src.pas.chess.ParallelTrain -x 100000 -t 16 -v 8 -mX 50000 -b 1 -bs 128 -n 1e-3 -d adam -mT 1000 -p 0.5 -j 8 | tee train.log
+java -cp "./lib/*:." src.pas.chess.ParallelTrain -x 100000 -t 60 -v 60 -mX 50000 -b 1 -bs 128 -n 1e-3 -d adam -mT 2000 -p 0.5 -j 60 -i ./params/qFunction205.model --outOffset 206 | tee train2.log
 
 END=$(date +%s)
 echo "End date : $(date)"
