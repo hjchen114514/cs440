@@ -59,6 +59,7 @@ public class CurriculumTrainer implements Trainer {
     private static final int dumbIdx = 0;//idx built with the list
     private static final int progIdx = 1;
     private static final int raulIdx = 2;
+    private static final int stockfishIdx = 3;//4th entry in the opponent list
     private static final long stage2Start = 30;//cycles 0-29: Dumb only
     private static final long stage3Start = 100;//cycles 30-99: Dumb 30% Prog 70%, 100+: Dumb 10% Prog 30% Raul 60%
     private static final double olderSelfProb = 0.5;//probs of older self
@@ -214,10 +215,12 @@ public class CurriculumTrainer implements Trainer {
         if(age >= stage3Start){
             if(roll < 0.10){
                 oppIdx = dumbIdx;//10%
-            } else if(roll < 0.40){
+            } else if(roll < 0.30){
                 oppIdx = progIdx;//30%
-            } else {
+            } else if(roll < 0.70){
                 oppIdx = raulIdx;//60%
+            } else {
+                oppIdx = stockfishIdx;//30% stockfish
             }
         } else if(age >= stage2Start){
             if(roll < 0.30){
