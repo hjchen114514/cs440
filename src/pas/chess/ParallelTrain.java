@@ -264,7 +264,14 @@ public class ParallelTrain extends Object {
         */
             (pIdx, thinkTime) -> new DumbAgent(pIdx, thinkTime),//67 agent
             (pIdx, thinkTime) -> new ProgszachAgent(pIdx, thinkTime),
-            (pIdx, thinkTime) -> new RaulAgent(pIdx, thinkTime)
+            (pIdx, thinkTime) -> new RaulAgent(pIdx, thinkTime),
+            (pIdx, thinkTime) -> {
+                try{
+                    return new StockfishAgent(pIdx, thinkTime, "/projectnb/cs440/materials/chess/Stockfish-sf_19/src/stockfish", 1350);//piazza path
+                } catch(Exception e){
+                    throw new RuntimeException(e);
+                }
+            }
         );
 
 

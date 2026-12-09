@@ -5,3 +5,5 @@ train.log
 params.model
 eval.log
 train1_params.model
+train3.log
+train4.log

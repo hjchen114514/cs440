@@ -54,13 +54,14 @@ public class CurriculumTrainer implements Trainer {
     // against them (or ELO or something)? Maybe you want the curriculum to be a function of "time" (e.g. the
     // number of cycles)?
     private static final double exploreBegin = 0.33;//exploration prob in the beginning of trainning
-    private static final double exploreDecay = 0.955;//SIMULATED ANNEALING BABY, to hit stage 3 around cycle 30
+    private static final double exploreDecay = 0.952;//SIMULATED ANNEALING BABY, to hit stage 3 around cycle 30
     private static final double exploreFloor = 0.067;//67 you know, we never forget that as our floor/root
     private static final int dumbIdx = 0;//idx built with the list
     private static final int progIdx = 1;
     private static final int raulIdx = 2;
+    private static final int stockfishIdx = 3;//4th entry in the opponent list
     private static final long stage2Start = 10;//cycles 0-29: Dumb only
-    private static final long stage3Start = 25;//cycles 30-99: Dumb 30% Prog 70%, 100+: Dumb 10% Prog 30% Raul 60%
+    private static final long stage3Start = 22;//cycles 30-99: Dumb 30% Prog 70%, 100+: Dumb 10% Prog 30% Raul 60%
     private static final double olderSelfProb = 0.5;//probs of older self
 
     private String checkpointFileBase = null;//i initiate
@@ -214,10 +215,12 @@ public class CurriculumTrainer implements Trainer {
         if(age >= stage3Start){
             if(roll < 0.10){
                 oppIdx = dumbIdx;//10%
-            } else if(roll < 0.40){
-                oppIdx = progIdx;//30%
+            } else if(roll < 0.30){
+                oppIdx = progIdx;//20%
+            } else if(roll < 0.70){
+                oppIdx = raulIdx;//40%
             } else {
-                oppIdx = raulIdx;//60%
+                oppIdx = stockfishIdx;//30% stockfish
             }
         } else if(age >= stage2Start){
             if(roll < 0.30){
