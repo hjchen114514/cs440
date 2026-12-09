@@ -24,7 +24,7 @@ import java.util.List;
  */ 
 public class MySensorArray extends SensorArray
 {
-    public static final int NUM_FEATURES = 17;//17 in total
+    public static final int NUM_FEATURES = 401;//17 +384 in total
 
     public MySensorArray() {}
 
@@ -38,7 +38,7 @@ public class MySensorArray extends SensorArray
         // this is how you can get the next state s' by running t(s,a)
         // if you want your evaluator to predict utilities. This is only possible because chess
         // is a deterministic game.
-        final GenericGame nextState = state.getImmutableInstance().apply(action); //this gives the next state
+        final GenericGame nextState = (action == null) ? state : state.getImmutableInstance().apply(action); //this gives the next state
 
         // TODO: measure from the state and build a meaningful row-vector.
         
@@ -88,27 +88,39 @@ public class MySensorArray extends SensorArray
         Color[] colors = {Color.WHITE, Color.BLACK};
         for(Color c : colors){//for each color
             for(int i = 0; i < types.length; ++i){//for each type
-                features.set(0, idx, board.getPieces(c, types[i]).size() / startCounts[i]);//features 0 to 9: count/startcount; using getPieces from boardview; row index, col index, val
+                features.set(0, idx, 2.0 * Math.min(1.0, board.getPieces(c, types[i]).size() / startCounts[i]) - 1.0);//features 0 to 9: count/startcount; using getPieces from boardview; row index, col index, val; min for the promotion of queen
                 idx++;//next type
             }
         }
 
-        features.set(0, idx, (view.getCurrentColor() == Color.WHITE) ? 1.0 : 0.0);//feature 10: 1 if white is moving
+        features.set(0, idx, (view.getCurrentColor() == Color.WHITE) ? 1.0 : -1.0);//feature 10: 1 if white is moving, -1 if black is moving
         idx++;
 
-        features.set(0, idx, isKingChecked(board, Color.WHITE) ? 0.0 : 1.0);//feature 11: 1 if white is not being checked
+        features.set(0, idx, isKingChecked(board, Color.WHITE) ? -1.0 : 1.0);//feature 11: 1 if white is not being checked
         idx++;
-        features.set(0, idx, isKingChecked(board, Color.BLACK) ? 1.0 : 0.0);//feature 12: 1 if black is being checked
-        idx++;
-
-        features.set(0, idx, board.getLegalActions(Color.WHITE).size() / 35.0);//feature 13: white legal moves / 35; thank you google, branching factor; wait getlegalmoves?????
-        idx++;
-        features.set(0, idx, board.getLegalActions(Color.BLACK).size() / 35.0);//feature 14: black legal moves / 35; thank you google, branching factor
+        features.set(0, idx, isKingChecked(board, Color.BLACK) ? 1.0 : -1.0);//feature 12: 1 if black is being checked
         idx++;
 
-        features.set(0, idx, pawnGogogo(board, Color.WHITE));//feature 15
+        features.set(0, idx, 2.0 * (board.getLegalActions(Color.WHITE).size() / 35.0) - 1.0);//feature 13: white legal moves / 35; thank you google, branching factor; wait getlegalmoves?????
         idx++;
-        features.set(0, idx, pawnGogogo(board, Color.BLACK));//feature 16
+        features.set(0, idx, 2.0 * (board.getLegalActions(Color.BLACK).size() / 35.0) - 1.0);//feature 14: black legal moves / 35; thank you google, branching factor
+        idx++;
+
+        features.set(0, idx, 2.0 * pawnGogogo(board, Color.WHITE) - 1.0);//feature 15
+        idx++;
+        features.set(0, idx, 2.0 * pawnGogogo(board, Color.BLACK) - 1.0);//feature 16
+        idx++;
+
+        Piece[] boardTypes = {Piece.PAWN, Piece.KNIGHT, Piece.BISHOP, Piece.ROOK, Piece.QUEEN, Piece.KING};//features 17 to 400: a 8x8 board with 6 choices each
+        for(int p = 0; p < boardTypes.length; ++p){//for each type
+            // when flattening it, it shodl be each row1col1*6, row1col2*6, row1col3*6,....row2col1*6, row2col2*6....., so each row has 48 number
+            for(Coordinate sq : board.getPieces(Color.WHITE, boardTypes[p])){//if found a white type, colnumber= idx+ (row*8 + col)*6 +piece idx,
+                features.set(0, idx + (sq.rank() * 8 + sq.file()) * 6 + p, 1.0);
+            }
+            for(Coordinate sq : board.getPieces(Color.BLACK, boardTypes[p])){
+                features.set(0, idx + (sq.rank() * 8 + sq.file()) * 6 + p, -1.0);
+            }
+        }
 
         return features;
     }

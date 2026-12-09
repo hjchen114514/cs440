@@ -19,8 +19,8 @@ public class MyRewardFunction extends RewardFunction<Action> {
         super();
     }
 
-    public double getLowerBound() { return 0.0; }    // worst case terminal utility for chess, change to 0
-    public double getUpperBound() { return 1.0; }    // best case terminal utility for chess, change to 1
+    public double getLowerBound() { return -100.0; }    // worst case terminal utility for chess, change to 0
+    public double getUpperBound() { return 100.0; }    // best case terminal utility for chess, change to 1
 
     @Override
     public double getStateReward(final Integer winningPlayerIdx) {
@@ -35,12 +35,12 @@ public class MyRewardFunction extends RewardFunction<Action> {
         Honestly, we do not need to check if there is checkmate because the input is a playeridx, so just if 0(white)->1, other wise 0, if null, 0.5. 
         */
         if(winningPlayerIdx == null){
-            return 0.5;//tie
+            return 0.0;//tie
         }
         if(winningPlayerIdx == 0){
-            return 1.0;//white
+            return 100.0;//white
         }
-        return 0.0;//black
+        return -100.0;//black
     }
 
 }

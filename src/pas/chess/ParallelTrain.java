@@ -12,6 +12,8 @@ import java.util.function.BiFunction;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.io.BufferedReader;//https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/BufferedReader.html, reconmmended by google to read csv files
+import java.io.FileReader;//https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/FileReader.html
 
 import edu.bu.pas.chess.*;
 import edu.bu.pas.chess.agents.*;
@@ -73,7 +75,7 @@ public class ParallelTrain extends Object {
         parser.addArgument("-b", "--numBatchesPerUpdate")
             .type(int.class)
             .setDefault(1)
-            .help("the number of batches to perform an update with");
+            .help("the number of batches to perform an update with");//bro wtf, this is 100% just how many epochs to train the same batch with
         parser.addArgument("-bs", "--batchSize")
             .type(int.class)
             .setDefault(128)
@@ -135,6 +137,10 @@ public class ParallelTrain extends Object {
                 .type(long.class)
                 .setDefault(-1L)
                 .help("Random seed (-1 for random)");
+        parser.addArgument("--pretrain")
+                .type(String.class)
+                .setDefault("")
+                .help("supervised train with the dataset provided, if empty then means skip, but i am not");
         return parser;
     }
 
@@ -153,13 +159,77 @@ public class ParallelTrain extends Object {
         return colorOfChessAgent;
     }
 
+    public static void pretrain(String inPath, CurriculumTrainer trainer, ChessAgent.MyChessModel model, String outPath) throws Exception {
+        /*
+        Intuition:
+        1. turn this file into a df, and then read it row by row, then addsample to replaybuffer with a training and a validation set.
+        2. turn the RB into datasets and fit them, after each epoch, we then validate them
+        3. if validation does not imporve in 5 epoch, thats it.
+        
+        */
+
+        final int valRows = 100000;//validation sets hopefully never run out
+        final int trainRows = 100000;//training sets
+        final int hyperparameter = 5;//stop after this many chunks in a row without improvement on validation score
+
+        ReplayBuffer valRB = new ReplayBuffer(ReplacementType.RANDOM, valRows);//random and 
+        ReplayBuffer trainRB = new ReplayBuffer(ReplacementType.RANDOM, trainRows);
+
+        double bestDevError = Double.MAX_VALUE;
+        int chunksWithoutImprovement = 0;
+        long rowsRead = 0;
+
+        BufferedReader re = new BufferedReader(new FileReader(inPath));//read the file 
+        String line = re.readLine();//skip the first row; header
+        while(chunksWithoutImprovement < hyperparameter && (line = re.readLine()) != null){//while training still make improvements on the last 5 round, and if there is still some lines unread
+            String[] cols = line.split(",");//get all rows: whiteelo, blackelo, outcome, gamestate
+            if(cols.length < 4){
+                continue;//just in case
+            }
+
+            String outcome = cols[2];
+            Integer winningPlayerIdx = null;
+            GameView state = null;
+
+            
+            winningPlayerIdx = outcome.equals("null") ? null : (Color.valueOf(outcome) == Color.WHITE ? 0 : 1);//white:0; black:1; tie:null
+            state = GameView.fromFen(cols[3]);//thank you andrew
+            rowsRead++;
+
+            if(valRB.size() < valRows){//save some for validation rows
+                valRB.addSample(state, null, winningPlayerIdx);//idk what to put for action
+                continue;//lets go to next
+            }
+
+            trainRB.addSample(state, null, winningPlayerIdx);
+            if(trainRB.size() == trainRows){//train once RB is full
+                trainer.fit(trainRB.toDataset()); //thank you andrew again
+                double valError = trainer.validation(valRB.toDataset());
+                System.out.println("Trained row # =" + rowsRead + " valError=" + valError);//message for my future self
+
+                if(valError < bestDevError){
+                    bestDevError = valError;
+                    model.getModel().save(outPath);//save the best one so far
+                    chunksWithoutImprovement = 0;
+                } else {
+                    chunksWithoutImprovement++; //if did not improve, increment
+                }
+                trainRB = new ReplayBuffer(ReplacementType.RANDOM, trainRows);//empty it for the next training set
+            }
+        }
+        re.close();
+        if(bestDevError < Double.MAX_VALUE){
+            model.loadModel(outPath);//load the model
+        }
+    }
+
     public static void main(String[] args) throws Exception
     {
         ArgumentParser parser = makeParser();
         Namespace ns = parser.parseArgsOrFail(args);//get the flags and args
 
         // when we want to checkpoint our model we need to know where and what to call the file
-        String checkpointFileBase = ns.get("outFile");
+        String checkpointFileBase = ns.get("outFile");//where to save the model
         long offset = ns.get("outOffset");
 
 
@@ -200,6 +270,11 @@ public class ParallelTrain extends Object {
 
         CurriculumTrainer trainer = new CurriculumTrainer(config, selfPlayProb, model, agentCreationFunctions);//create curriculum trainer with the three opponents
         trainer.setCheckpointInfo(checkpointFileBase, offset);// we need to save the file path info
+
+        String pretrainFile = ns.get("pretrain");//get it from the argument
+        if(!pretrainFile.equals("")){
+            pretrain(pretrainFile, trainer, model, checkpointFileBase + "Pretrain.model");
+        }
 
 
         // now do the thing

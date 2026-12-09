@@ -56,7 +56,7 @@ public class ChessAgent extends Object implements Agent {
             // making some stuff up...if I wanted more layers in my model I could keep making
             // more hiddenDim variables (e.g. 'hiddenDim2', 'hiddenDim3', etc.) or I could
             // make an array of ints to represent all of the hidden dimensions. Up to you.
-            final int hiddenDim = 2 * numFeatures;//maybe i could tweek this
+            final int hiddenDim = 512;//maybe i could tweek this, new 512
 
             // number of outputs of my model is 1. My model is either
             // going to predict a probability or a utility or a q-value
@@ -98,7 +98,7 @@ public class ChessAgent extends Object implements Agent {
 
             // add some nonlinearity to the output of this feedforward block. You can play
             // around with different nonlinearities in the jnn.layers package!
-            model.add(new Tanh());
+            model.add(new ReLU());
 
             // you can add as many layers here as you want but be careful, the bigger your model
             // gets the more likely it is to overfit (and the longer it will take to run)!
@@ -112,7 +112,7 @@ public class ChessAgent extends Object implements Agent {
             // If you want to predict a utility or something you should take
             // a look at the Tank(coeff) layer. This will produce values between [-coeff, +coeff]
             // the default value of the coeff is 1.
-            model.add(new Sigmoid());
+            model.add(new Identity());
 
             return model;//some NN is done here
         }
@@ -151,7 +151,7 @@ public class ChessAgent extends Object implements Agent {
             if(playerIdx == 0){
                 return whiteWinProb;//white as it is
             }
-            return 1.0 - whiteWinProb;//zero sum for black
+            return -whiteWinProb;//zero sum for black
         }
 
         @Override
@@ -213,7 +213,14 @@ public class ChessAgent extends Object implements Agent {
         /*
         Intuition:
         Exploration with simulated annealing here to promote exploration early in the cycle, but exploitation in late cycles
+        
+        GLIE:
+        Initiate a dictionary for N(s,a)
+        Init a global threshold: tau
+        1. get all possible next action
+        - if N(s,a)< tau, explore, else exploit
 
+        or how about if one action will lead to be killed by any opponents, do not move?
         */
 
         if(this.isTraining && this.rng.nextDouble() < this.getExplorationProb()){//if is in trainning, and the random number we get is less than the probability

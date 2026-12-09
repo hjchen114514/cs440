@@ -54,13 +54,13 @@ public class CurriculumTrainer implements Trainer {
     // against them (or ELO or something)? Maybe you want the curriculum to be a function of "time" (e.g. the
     // number of cycles)?
     private static final double exploreBegin = 0.33;//exploration prob in the beginning of trainning
-    private static final double exploreDecay = 0.99;//SIMULATED ANNEALING BABY
+    private static final double exploreDecay = 0.955;//SIMULATED ANNEALING BABY, to hit stage 3 around cycle 30
     private static final double exploreFloor = 0.067;//67 you know, we never forget that as our floor/root
     private static final int dumbIdx = 0;//idx built with the list
     private static final int progIdx = 1;
     private static final int raulIdx = 2;
-    private static final long stage2Start = 30;//cycles 0-29: Dumb only
-    private static final long stage3Start = 100;//cycles 30-99: Dumb 30% Prog 70%, 100+: Dumb 10% Prog 30% Raul 60%
+    private static final long stage2Start = 10;//cycles 0-29: Dumb only
+    private static final long stage3Start = 25;//cycles 30-99: Dumb 30% Prog 70%, 100+: Dumb 10% Prog 30% Raul 60%
     private static final double olderSelfProb = 0.5;//probs of older self
 
     private String checkpointFileBase = null;//i initiate
@@ -91,7 +91,7 @@ public class CurriculumTrainer implements Trainer {
 
         // I have my model producing probabilities so I need to use this loss function
         // if you want to have your model produce non-probabilities you should use MeanSquaredError
-        this.lossFunction = new BinaryCrossEntropy();//loss
+        this.lossFunction = new MeanSquaredError();// for Relu
     }
 
     // getters
@@ -287,8 +287,16 @@ public class CurriculumTrainer implements Trainer {
         Intuition:
         Instead of always use the default non self play agent, since we have changed that. We want to only fix our agent to one here as the pdf says.
         We use the prog agent. 
+
+        Fix the eval agent, 2 dumb, 3 prog, 3 raul
         */
-        BiFunction<Integer, Long, Agent> oppAgentFunction = this.getOtherAgentCreatorFunctions().get(raulIdx);//always raul
+        int evalOppIdx = raulIdx;
+        if(gameInCycleIdx < 2){
+            evalOppIdx = dumbIdx;
+        } else if(gameInCycleIdx < 5){
+            evalOppIdx = progIdx;
+        }
+        BiFunction<Integer, Long, Agent> oppAgentFunction = this.getOtherAgentCreatorFunctions().get(evalOppIdx);
         boolean isChessAgentWhite = gameInCycleIdx % 2 == 0;// this is better than yours andrew
         ChessAgent chessAgent = new ChessAgent(isChessAgentWhite ? 0 : 1, maxThinkingTimeInMs, this.getMyChessModel());
         Agent whiteAgent = isChessAgentWhite
@@ -338,12 +346,35 @@ public class CurriculumTrainer implements Trainer {
 
                 // calculate gradients
                 this.getEvaluator().getModel().backwards(batch.first(),
-                                                         lossFunction.backwards(YHat, batch.second()));
+                                                         lossFunction.backwards(YHat, batch.second()));//second should be the ground truth right
 
                 // perform a gradient descent step
                 optimizer.step();
             }
         }
+    }
+
+    public double validation(final Dataset dataset) throws Exception {//fah the throw exception
+        /*
+        Intuition:
+        1. we calculate the mean sse of the predicted result and gt of the val set.
+
+        */
+
+        double sse = 0.0;//sum of squared errors
+        long count = 0;//how many samples we checked
+        Iterator<Pair<Matrix, Matrix> > batchIterator = dataset.batchIterator(config.batchSize(), this.getEvaluator());//thank you andrew
+        while(batchIterator.hasNext()){
+            Pair<Matrix, Matrix> batch = batchIterator.next();
+            Matrix YHat = this.getEvaluator().getModel().forward(batch.first());
+
+            for(int i = 0; i < YHat.getShape().numRows(); ++i){//iterate through all rows gogogo
+                double diff = YHat.get(i, 0) - batch.second().get(i, 0);//e
+                sse += diff * diff;//ss
+                count++;
+            }
+        }
+        return count > 0 ? sse / count : 0.0;//mean
     }
 }
 
