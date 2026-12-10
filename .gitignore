@@ -4,3 +4,5 @@ evalcheck
 train.log
 params.model
 eval.log
+train3.log
+train4.log

@@ -2,7 +2,7 @@
 
 #$ -l h_rt=11:00:00
 #$ -m ea
-#$ -N chessTrainFINALE
+#$ -N chessTrain6
 #$ -j y
 #$ -pe omp 16
 #$ -l cpu_arch="cascadelake|icelake|sapphirerapids|emeraldrapids|graniterapids|genoa|turin"
