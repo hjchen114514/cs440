@@ -199,7 +199,7 @@ public class ParallelTrain extends Object {
                 try{
                     return new StockfishAgent(pIdx, thinkTime, "/projectnb/cs440/materials/chess/Stockfish-sf_19/src/stockfish", 1350);//piazza path, autograder easy elo
                 } catch(Exception e){
-                    throw new RuntimeException(e);//constructor throws a checked exception, lambdas cannot
+                    throw new RuntimeException(e);
                 }
             }
         );

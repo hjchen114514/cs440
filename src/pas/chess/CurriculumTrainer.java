@@ -213,11 +213,11 @@ public class CurriculumTrainer implements Trainer {
         double roll = new Random().nextDouble();
 
         if(age >= stage3Start){
-            if(roll < 0.10){
+            if(roll < 0.05){
                 oppIdx = dumbIdx;//10%
-            } else if(roll < 0.30){
+            } else if(roll < 0.20){
                 oppIdx = progIdx;//30%
-            } else if(roll < 0.70){
+            } else if(roll < 0.50){
                 oppIdx = raulIdx;//60%
             } else {
                 oppIdx = stockfishIdx;//30% stockfish
@@ -291,14 +291,7 @@ public class CurriculumTrainer implements Trainer {
         Instead of always use the default non self play agent, since we have changed that. We want to only fix our agent to one here as the pdf says.
         We use the prog agent. 
         */
-        int evalOppIdx = stockfishIdx;//games 5,6,7: 3 stockfish
-        if(gameInCycleIdx < 1){
-            evalOppIdx = dumbIdx;//game 0: 1 dumb
-        } else if(gameInCycleIdx < 3){
-            evalOppIdx = progIdx;//games 1,2: 2 prog
-        } else if(gameInCycleIdx < 5){
-            evalOppIdx = raulIdx;//games 3,4: 2 raul
-        }
+        int evalOppIdx = raulIdx;//all raul first, change to stockfishIdx mid run
         BiFunction<Integer, Long, Agent> oppAgentFunction = this.getOtherAgentCreatorFunctions().get(evalOppIdx);
         boolean isChessAgentWhite = gameInCycleIdx % 2 == 0;// this is better than yours andrew
         ChessAgent chessAgent = new ChessAgent(isChessAgentWhite ? 0 : 1, maxThinkingTimeInMs, this.getMyChessModel());

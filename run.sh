@@ -2,7 +2,7 @@
 
 #$ -l h_rt=11:00:00
 #$ -m ea
-#$ -N chessTrain6
+#$ -N chessTrainLastDay
 #$ -j y
 #$ -pe omp 16
 #$ -l cpu_arch="cascadelake|icelake|sapphirerapids|emeraldrapids|graniterapids|genoa|turin"
@@ -21,7 +21,7 @@ echo "CPU list : $CPU_LIST"
 
 
 module load java/21.0.4
-module load gcc #stockfish needs this, piazza
+module load gcc
 
 #java -cp "./lib/*:." src.pas.chess.ParallelTrain -x 3 -t 16 -v 8 -mX 50000 -b 1 -bs 128 -n 1e-3 -d adam -mT 1000 -p 0.5 -j 8 | tee test.log
 #java -cp "./lib/*:." src.pas.chess.ParallelTrain -x 100000 -t 16 -v 8 -mX 50000 -b 1 -bs 128 -n 1e-3 -d adam -mT 1000 -p 0.5 -j 8 | tee train.log
